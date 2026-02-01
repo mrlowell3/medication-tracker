@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Medication Tracker</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+        
+        :root {
+            --primary: #0891b2;
+            --primary-dark: #0e7490;
+            --primary-light: #06b6d4;
+            --danger: #ef4444;
+            --danger-dark: #dc2626;
+            --bg: #f0f9ff;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --shadow: rgba(8, 145, 178, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--text-light);
+            font-size: 1rem;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        .secondary-btn {
+            background: var(--surface);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            font-size: 1rem;
+            padding: 18px 24px;
+        }
+
+        .secondary-btn:hover {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.3);
+        }
+
+        button {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.125rem;
+            font-weight: 600;
+            padding: 24px 32px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .log-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            font-size: 1.5rem;
+            padding: 32px;
+        }
+
+        .log-btn:hover {
+            box-shadow: 0 6px 20px rgba(8, 145, 178, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .log-btn:active {
+            transform: scale(0.96);
+        }
+
+        .clear-btn {
+            background: var(--surface);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+
+        .clear-btn:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .timeline {
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .timeline-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .count-badge {
+            background: var(--primary);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .entries {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .entry {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        .entry-time {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .entry-relative {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: rippleEffect 0.6s ease-out;
+        }
+
+        @keyframes rippleEffect {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .modal-header p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .time-display {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .time-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .time-btn {
+            background: var(--bg);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .time-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .time-btn:active {
+            transform: scale(0.96);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 16px;
+            font-size: 1rem;
+        }
+
+        .cancel-btn {
+            background: var(--surface);
+            color: var(--text-light);
+            border: 2px solid #e2e8f0;
+        }
+
+        .cancel-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .confirm-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .confirm-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 640px) {
+            body {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .log-btn {
+                font-size: 1.25rem;
+                padding: 28px;
+            }
+
+            button {
+                padding: 20px 24px;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💊 Medication Tracker</h1>
+            <p class="subtitle">Track your medication times</p>
+        </header>
+
+        <div class="button-group">
+            <button class="log-btn" id="logBtn" onclick="logMedication()">
+                Log Medication
+            </button>
+            <button class="secondary-btn" onclick="openManualEntry()">
+                ✏️ Manually Add Entry
+            </button>
+            <button class="clear-btn" id="clearBtn" onclick="clearAll()">
+                Clear All Entries
+            </button>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-header">
+                <h2>Today's Log</h2>
+                <span class="count-badge" id="countBadge">0</span>
+            </div>
+            <div class="entries" id="entries">
+                <!-- Entries will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Entry Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Add Entry Manually</h3>
+                <p>Adjust the time for when you took your medication</p>
+            </div>
+            <div class="time-display" id="manualTime">
+                <!-- Time will be displayed here -->
+            </div>
+            <div class="time-controls">
+                <button class="time-btn" onclick="adjustTime(-30)">-30 min</button>
+                <button class="time-btn" onclick="adjustTime(-60)">-1 hour</button>
+                <button class="time-btn" onclick="adjustTime(-120)">-2 hours</button>
+                <button class="time-btn" onclick="adjustTime(-180)">-3 hours</button>
+            </div>
+            <div class="modal-actions">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="confirm-btn" onclick="confirmManualEntry()">Add Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load entries from localStorage
+        let entries = JSON.parse(localStorage.getItem('medicationEntries')) || [];
+        let manualEntryTime = null;
+
+        function openManualEntry() {
+            manualEntryTime = new Date();
+            updateManualTimeDisplay();
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+            manualEntryTime = null;
+        }
+
+        function closeModalOnOverlay(event) {
+            if (event.target === event.currentTarget) {
+                closeModal();
+            }
+        }
+
+        function adjustTime(minutes) {
+            manualEntryTime = new Date(manualEntryTime.getTime() + minutes * 60000);
+            
+            // Don't allow future times
+            const now = new Date();
+            if (manualEntryTime > now) {
+                manualEntryTime = new Date(now);
+            }
+            
+            // Don't allow times before the start of today
+            const startOfDay = new Date();
+            startOfDay.setHours(0, 0, 0, 0);
+            if (manualEntryTime < startOfDay) {
+                manualEntryTime = new Date(startOfDay);
+            }
+            
+            updateManualTimeDisplay();
+        }
+
+        function updateManualTimeDisplay() {
+            const display = document.getElementById('manualTime');
+            display.textContent = formatTimestamp(manualEntryTime);
+        }
+
+        function confirmManualEntry() {
+            entries.unshift(manualEntryTime.toISOString());
+            // Sort entries by time (newest first)
+            entries.sort((a, b) => new Date(b) - new Date(a));
+            saveAndRender();
+            closeModal();
+        }
+
+        function logMedication() {
+            const timestamp = new Date();
+            entries.unshift(timestamp.toISOString());
+            saveAndRender();
+            
+            // Ripple effect
+            createRipple(event);
+        }
+
+        function clearAll() {
+            if (entries.length === 0) return;
+            
+            if (confirm('Are you sure you want to clear all medication entries?')) {
+                entries = [];
+                saveAndRender();
+            }
+        }
+
+        function saveAndRender() {
+            localStorage.setItem('medicationEntries', JSON.stringify(entries));
+            renderEntries();
+        }
+
+        function renderEntries() {
+            const container = document.getElementById('entries');
+            const countBadge = document.getElementById('countBadge');
+            
+            countBadge.textContent = entries.length;
+
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <p>No medication logged yet today.<br>Tap the button above when you take your medication.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries.map(entry => {
+                const date = new Date(entry);
+                return `
+                    <div class="entry">
+                        <div class="entry-time">${formatTimestamp(date)}</div>
+                        <div class="entry-relative">${getRelativeTime(date)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function formatTimestamp(date) {
+            const options = { 
+                month: 'short', 
+                day: 'numeric', 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            };
+            return date.toLocaleString('en-US', options);
+        }
+
+        function getRelativeTime(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} minute${diffMins !== 1 ? 's' : ''} ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? 's' : ''} ago`;
+            return `${diffDays} day${diffDays !== 1 ? 's' : ''} ago`;
+        }
+
+        function createRipple(event) {
+            const button = event.currentTarget;
+            const ripple = document.createElement('span');
+            const rect = button.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = event.clientX - rect.left - size / 2;
+            const y = event.clientY - rect.top - size / 2;
+
+            ripple.style.width = ripple.style.height = size + 'px';
+            ripple.style.left = x + 'px';
+            ripple.style.top = y + 'px';
+            ripple.classList.add('ripple');
+
+            button.appendChild(ripple);
+
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Update relative times every minute
+        setInterval(() => {
+            if (entries.length > 0) {
+                renderEntries();
+            }
+        }, 60000);
+
+        // Initial render
+        renderEntries();
+    </script>
+</body>
+</html>
